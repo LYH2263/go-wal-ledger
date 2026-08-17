@@ -25,11 +25,12 @@ func ReadFrame(r io.Reader) (Frame, error) {
 		return Frame{}, err
 	}
 	if crc32.ChecksumIEEE(payload) != want {
-		return Frame{}, io.EOF // BUG: treat CRC as EOF
+		return Frame{}, ErrCRC
 	}
 	return Frame{Payload: payload}, nil
 }
 
+// Replay reads all frames, skipping CRC errors.
 func Replay(r io.Reader) ([][]byte, error) {
 	var out [][]byte
 	for {
